@@ -2,6 +2,6 @@
 
 Backends: Mongo Database and Django application
 
-Frontend: Online platform
+Frontend: JavaScript
 
 microservice: Sentiment Analyzer AI
