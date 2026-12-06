@@ -1,2 +1,23 @@
+# Environment variables
 .env
-.env.example
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Django
+db.sqlite3
+*.log
+
+# Node.js
+node_modules/
+build/
+dist/
+
+# IDE
+.vscode/
+.idea/
