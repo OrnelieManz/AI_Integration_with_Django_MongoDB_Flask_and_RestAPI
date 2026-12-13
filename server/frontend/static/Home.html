@@ -6,39 +6,35 @@
   <link rel="stylesheet" href="static/bootstrap.min.css">
 <script>
 
-const logout = async (e) => {
-  let logout_url = window.location.origin+"/djangoapp/logout";
-  const res = await fetch(logout_url, {
-    method: "GET",
-  });
-
-  const json = await res.json();
-  if (json) {
-    let username = sessionStorage.getItem('username');
-    sessionStorage.removeItem('username');
-    window.location.href = window.location.origin;
-    window.location.reload();
-    alert("Logging out "+username+"...")
+async function logout(event) {
+  event.preventDefault();
+  const form = event.currentTarget;
+  try {
+    const response = await fetch(form.action, {
+      method: "POST",
+      credentials: "same-origin",
+      body: new FormData(form),
+    });
+    if (!response.ok) {
+      throw new Error("Logout failed.");
+    }
+    sessionStorage.removeItem("username");
+    window.location.assign("/");
+  } catch {
+    alert("The user could not be logged out. Please try again.");
   }
-  else {
-    alert("The user could not be logged out.")
+}
+
+function checkSession() {
+  const username = sessionStorage.getItem("username");
+  if (username) {
+    document.getElementById("home-account-name").textContent = username;
+    const form = document.getElementById("home-logout");
+    form.hidden = false;
+    form.addEventListener("submit", logout);
+    document.getElementById("home-login-links").hidden = true;
   }
-
-};
-
-let checkSession = ()=>{
-  let curr_user = sessionStorage.getItem("username");
-
-  if (curr_user && curr_user !== "") {
-    document.getElementById("loginlogout").innerHTML = 
-    '<span class="homepage_links">' + curr_user +'</span>' +
-    '<a class="homepage_links" onclick="logout()" href="/">Logout</a>'
-  } else {
-    document.getElementById("loginlogout").innerHTML = 
-    '<a class="homepage_links" href="/login">Login</a>'+
-    '<a class="homepage_links"  href="/register">Register</a>'
-  }
- }
+}
 </script>
 </head>
 <body onload="checkSession()">
@@ -62,6 +58,15 @@ let checkSession = ()=>{
       </ul>
       <span class="navbar-text">
         <div class="loginlink" id="loginlogout">
+          <form id="home-logout" action="{% url 'djangoapp:logout' %}" method="post" hidden>
+            {% csrf_token %}
+            <span class="homepage_links" id="home-account-name"></span>
+            <button class="homepage_links" type="submit">Logout</button>
+          </form>
+          <span id="home-login-links">
+            <a class="homepage_links" href="/login/">Login</a>
+            <a class="homepage_links" href="/register/">Register</a>
+          </span>
         </div>
         </span>
     </div>

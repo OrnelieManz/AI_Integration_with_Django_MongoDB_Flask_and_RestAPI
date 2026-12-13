@@ -1,3 +1,4 @@
+import { postJson } from "../../postJson";
 import React, { useState } from "react";
 import "./Register.css";
 import user_icon from "../assets/person.png"
@@ -23,20 +24,17 @@ const Register = () => {
 
     let register_url = window.location.origin+"/djangoapp/register";
     
-    const res = await fetch(register_url, {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-            "userName": userName,
-            "password": password,
-            "firstName":firstName,
-            "lastName":lastName,
-            "email":email
-        }),
-    });
-
+    let res;
+    try {
+      res = await postJson(register_url, { userName, password, firstName, lastName, email });
+    } catch {
+      alert("Registration failed. Please try again.");
+      return;
+    }
+    if (!res.ok) {
+      alert("Registration failed. Please try again.");
+      return;
+    }
     const json = await res.json();
     if (json.status) {
         sessionStorage.setItem('username', json.userName);

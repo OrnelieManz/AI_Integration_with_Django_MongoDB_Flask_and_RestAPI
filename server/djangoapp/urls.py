@@ -6,6 +6,7 @@ from . import views
 
 app_name = 'djangoapp'
 urlpatterns = [
+    path(route="csrf", view=views.csrf_cookie, name="csrf"),
     # path for registration
     path(route='register', view=views.registration, name='register'),
     # path for login
