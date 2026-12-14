@@ -12,6 +12,7 @@ https://docs.djangoproject.com/en/3.2/ref/settings/
 
 import os
 from pathlib import Path
+from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -26,16 +27,21 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY =os.environ["DJANGO_SECRET_KEY"]
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = os.getenv("DJANGO_DEBUG", "False").lower() == "true"
+ENVIRONMENT = os.getenv("DJANGO_ENV", "shared").strip().lower()
+if ENVIRONMENT not in {"local", "shared"}:
+    raise ImproperlyConfigured("DJANGO_ENV must be local or shared.")
 
+DEBUG = ENVIRONMENT == "local" and os.getenv("DJANGO_DEBUG", "False").strip().lower() == "true"
+default_hosts = "localhost,127.0.0.1,[::1]" if ENVIRONMENT == "local" else ""
 ALLOWED_HOSTS = [
     host.strip()
-    for host in os.getenv(
-        "DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1"
-    ).split(",")
+    for host in os.getenv("DJANGO_ALLOWED_HOSTS", default_hosts).split(",")
     if host.strip()
 ]
+if ENVIRONMENT == "shared" and (
+    not ALLOWED_HOSTS or any("*" in host or host.startswith(".") for host in ALLOWED_HOSTS)
+):
+    raise ImproperlyConfigured("Set explicit DJANGO_ALLOWED_HOSTS for shared environments.")
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': [],
 }
