@@ -1,3 +1,4 @@
+import { postJson } from "../../postJson";
 import React, { useState } from 'react';
 
 import "./Login.css";
@@ -14,17 +15,17 @@ const Login = ({ onClose }) => {
   const login = async (e) => {
     e.preventDefault();
 
-    const res = await fetch(login_url, {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-            "userName": userName,
-            "password": password
-        }),
-    });
-    
+    let res;
+    try {
+      res = await postJson(login_url, { userName, password });
+    } catch {
+      alert("The user could not be authenticated.");
+      return;
+    }
+    if (!res.ok) {
+      alert("The user could not be authenticated.");
+      return;
+    }
     const json = await res.json();
     if (json.status != null && json.status === "Authenticated") {
         sessionStorage.setItem('username', json.userName);

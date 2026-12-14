@@ -1,3 +1,4 @@
+import { postJson } from "../../postJson";
 import React, { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import "./Dealers.css";
@@ -36,7 +37,7 @@ const PostReview = () => {
     let make_chosen = model_split[0];
     let model_chosen = model_split[1];
 
-    let jsoninput = JSON.stringify({
+    const reviewData = {
       "name": name,
       "dealership": id,
       "review": review,
@@ -45,21 +46,24 @@ const PostReview = () => {
       "car_make": make_chosen,
       "car_model": model_chosen,
       "car_year": year,
-    });
-
-    console.log(jsoninput);
-    const res = await fetch(review_url, {
-      method: "POST",
-      headers: {
-          "Content-Type": "application/json",
-      },
-      body: jsoninput,
-  });
-
-  const json = await res.json();
-  if (json.status === 200) {
+    };
+    let res;
+    try {
+      res = await postJson(review_url, reviewData);
+    } catch {
+      alert("The review could not be submitted. Please try again.");
+      return;
+    }
+    if (!res.ok) {
+      alert("The review could not be submitted. Please try again.");
+      return;
+    }
+    const json = await res.json();
+    if (json.status === 200) {
       window.location.href = window.location.origin+"/dealer/"+id;
-  }
+    } else {
+      alert("The review could not be submitted. Please try again.");
+    }
 
   }
   const get_dealer = async ()=>{

@@ -10,7 +10,8 @@ from django.http import JsonResponse
 from django.contrib.auth import login, authenticate
 import logging
 import json
-from django.views.decorators.csrf import csrf_exempt
+from django.views.decorators.csrf import ensure_csrf_cookie
+from django.views.decorators.http import require_POST, require_safe
 from .populate import initiate
 from .models import CarMake, CarModel
 from .restapis import get_request, analyze_review_sentiments, post_review
@@ -19,8 +20,14 @@ logger = logging.getLogger(__name__)
 
 
 # Create your views here.
-# Create a `login_request` view to handle sign in request
-@csrf_exempt
+# Issue a CSRF cookie to browser clients before their first write.
+@require_safe
+@ensure_csrf_cookie
+def csrf_cookie(request):
+    return JsonResponse({})
+
+
+@require_POST
 def login_user(request):
     # Get username and password from request.POST dictionary
     data = json.loads(request.body)
@@ -36,7 +43,7 @@ def login_user(request):
     return JsonResponse(data)
 
 
-# Create a `logout_request` view to handle sign out request
+@require_POST
 def logout_request(request):
     # Logout user in the request
     logout(request)
@@ -46,7 +53,7 @@ def logout_request(request):
 
 
 # Create a `registration` view to handle sign up request
-@csrf_exempt
+@require_POST
 def registration(request):
     # context = {}
 
@@ -121,7 +128,7 @@ def get_dealer_details(request, dealer_id):
 
 
 # Create a `add_review` view to submit a review
-# def add_review(request):
+@require_POST
 def add_review(request):
     if not (request.user.is_anonymous):
         data = json.loads(request.body)

@@ -1,28 +1,22 @@
+import { postJson } from "../../postJson";
 import React from 'react';
 import "../assets/style.css";
 import "../assets/bootstrap.min.css";
 
 const Header = () => {
-    const logout = async (e) => {
-    e.preventDefault();
-    let logout_url = window.location.origin+"/djangoapp/logout";
-    const res = await fetch(logout_url, {
-      method: "GET",
-    });
-  
-    const json = await res.json();
-    if (json) {
-      let username = sessionStorage.getItem('username');
-      sessionStorage.removeItem('username');
-      window.location.href = window.location.origin;
-      window.location.reload();
-      alert("Logging out "+username+"...")
-    }
-    else {
-      alert("The user could not be logged out.")
+  const logout = async () => {
+    try {
+      const response = await postJson("/djangoapp/logout");
+      if (!response.ok) {
+        throw new Error("Logout failed.");
+      }
+      sessionStorage.removeItem("username");
+      window.location.assign("/");
+    } catch {
+      alert("The user could not be logged out. Please try again.");
     }
   };
-    
+
 //The default home page items are the login details panel
 let home_page_items =  <div></div>
 
@@ -33,7 +27,7 @@ let curr_user = sessionStorage.getItem('username')
 if ( curr_user !== null &&  curr_user !== "") {
     home_page_items = <div className="input_panel">
       <text className='username'>{sessionStorage.getItem("username")}</text>
-    <a className="nav_item" href="/djangoapp/logout" onClick={logout}>Logout</a>
+    <button type="button" className="nav_item" onClick={logout}>Logout</button>
   </div>
 }
     return (
