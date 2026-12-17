@@ -130,8 +130,11 @@ def get_dealer_details(request, dealer_id):
 # Create a `add_review` view to submit a review
 @require_POST
 def add_review(request):
-    if not (request.user.is_anonymous):
+    if request.user.is_authenticated:
         data = json.loads(request.body)
+        if not isinstance(data, dict):
+            return JsonResponse({"status": 400, "message": "Expected a JSON object"}, status=400)
+        data["name"] = request.user.get_username()
         try:
             response = post_review(data)
             return JsonResponse({"status": 200, "message": response})

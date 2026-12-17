@@ -61,9 +61,34 @@ class CsrfFlowTests(TestCase):
             review = {"review": "A synthetic review"}
             response = self.post("add_review", review, HTTP_X_CSRFTOKEN=token)
             self.assertEqual(response.json()["status"], 200)
-            save_review.assert_called_once_with(review)
+            save_review.assert_called_once_with(
+                {**review, "name": self.credentials["userName"]}
+            )
         self.assertEqual(self.post("logout", HTTP_X_CSRFTOKEN=token).status_code, 200)
         self.assertNotIn("_auth_user_id", self.client.session)
+
+    def test_review_uses_session_username_when_payload_includes_name(self):
+        user = get_user_model().objects.create_user(username="signed-in-reviewer")
+        self.client.force_login(user)
+        token = self.csrf_token()
+        with patch("djangoapp.views.post_review", return_value={}) as save_review:
+            response = self.post(
+                "add_review", {"review": "A synthetic review", "name": "other-user"},
+                HTTP_X_CSRFTOKEN=token,
+            )
+        self.assertEqual(response.json()["status"], 200)
+        save_review.assert_called_once_with(
+            {"review": "A synthetic review", "name": user.get_username()}
+        )
+
+    def test_signed_out_review_never_reaches_review_service(self):
+        token = self.csrf_token()
+        with patch("djangoapp.views.post_review") as save_review:
+            response = self.post(
+                "add_review", {"review": "A synthetic review"}, HTTP_X_CSRFTOKEN=token
+            )
+        self.assertEqual(response.json()["status"], 403)
+        save_review.assert_not_called()
 
     def test_home_renders_a_csrf_protected_logout_form(self):
         response = self.client.get("/")

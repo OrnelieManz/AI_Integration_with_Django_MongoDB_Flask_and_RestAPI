@@ -23,11 +23,6 @@ const PostReview = () => {
   let carmodels_url = root_url+`djangoapp/get_cars`;
 
   const postreview = async ()=>{
-    let name = sessionStorage.getItem("firstname")+" "+sessionStorage.getItem("lastname");
-    //If the first and second name are stores as null, use the username
-    if(name.includes("null")) {
-      name = sessionStorage.getItem("username");
-    }
     if(!model || review === "" || date === "" || year === "" || model === "") {
       alert("All details are mandatory")
       return;
@@ -38,7 +33,6 @@ const PostReview = () => {
     let model_chosen = model_split[1];
 
     const reviewData = {
-      "name": name,
       "dealership": id,
       "review": review,
       "purchase": true,
