@@ -6,8 +6,9 @@ ADD package.json .
 ADD app.js .
 ADD review.js .
 ADD dealership.js .
-ADD data/dealerships.json .
-ADD data/reviews.json .
+ADD connection.js .
+ADD seed-dealerships.js .
+ADD data/dealerships.json ./data/dealerships.json
 RUN npm install
 
 EXPOSE 3030
