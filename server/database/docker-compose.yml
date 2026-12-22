@@ -18,16 +18,30 @@ services:
 
   api:
     build: .
+    environment:
+      MONGO_APP_PASSWORD: "${MONGO_APP_PASSWORD:?Set MONGO_APP_PASSWORD before starting Compose}"
     depends_on:
-      - mongo_db
+      mongo_db:
+        condition: service_healthy
     networks:
       - application
       - database
 
   mongo_db:
     image: mongo:latest
+    command: ["mongod", "--auth"]
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: dealership_admin
+      MONGO_INITDB_ROOT_PASSWORD: "${MONGO_ROOT_PASSWORD:?Set MONGO_ROOT_PASSWORD before starting Compose}"
+      MONGO_APP_PASSWORD: "${MONGO_APP_PASSWORD:?Set MONGO_APP_PASSWORD before starting Compose}"
     volumes:
       - mongo_data:/data/db
+      - ./init-mongo.js:/docker-entrypoint-initdb.d/10-dealership-user.js:ro
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--host", "mongo_db", "--eval", 'quit(db.adminCommand({ ping: 1 }).ok === 1 ? 0 : 1)']
+      interval: 5s
+      timeout: 5s
+      retries: 20
     networks:
       - database
 
