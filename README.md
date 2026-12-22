@@ -11,7 +11,11 @@ microservice: Sentiment Analyzer AI
 Use a fresh checkout for this test stack. From the repository root, build the
 React frontend with `npm --prefix server/frontend ci` followed by
 `npm --prefix server/frontend run build`. Set `DJANGO_SECRET_KEY` in your shell
-to a newly generated local key, then run:
+to a newly generated local key. Also set distinct, generated values for
+MONGO_ROOT_PASSWORD and MONGO_APP_PASSWORD in your shell. Express receives the
+application credential and MongoDB initializes a separate admin account.
+If you already have a MongoDB volume, follow the migration steps below before
+starting the updated stack. For a fresh volume, run:
 
 ```sh
 docker compose -f server/database/docker-compose.yml up --build
@@ -31,3 +35,33 @@ It preserves existing dealerships and reviews. Reviews begin empty on a fresh
 volume and are created through the app. If an older volume contains duplicate
 dealership IDs, the seed stops when creating the unique index. Resolve those
 duplicates before retrying.
+
+
+### Enable authentication on an existing MongoDB volume
+
+The MongoDB image runs initialization scripts only for a fresh volume.
+For an existing unauthenticated stack, use the previous Compose version and
+the same Compose project name. Stop Django and Express to prevent writes,
+leaving MongoDB running on its private network. Run mongodump inside the MongoDB
+container, copy the archive to a private location outside the repository, and
+verify the backup with a restore into a separate test volume.
+
+Open mongosh inside the old MongoDB container and create the accounts using the
+same generated passwords you will give Compose. The prompts keep values out of
+the commands. If either account already exists, verify its credentials and
+roles instead of creating it again.
+
+```javascript
+db.getSiblingDB('admin').createUser({
+  user: 'dealership_admin', pwd: passwordPrompt(),
+  roles: [{ role: 'root', db: 'admin' }],
+});
+db.getSiblingDB('dealershipsDB').createUser({
+  user: 'dealership_app', pwd: passwordPrompt(),
+  roles: [{ role: 'readWrite', db: 'dealershipsDB' }],
+});
+```
+
+Stop the old stack without requesting volume removal. Start the updated stack
+using the same project name and volume, then verify the application can read
+and write its existing data before resuming use.
