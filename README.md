@@ -8,10 +8,9 @@ microservice: Sentiment Analyzer AI
 
 ## Local Compose stack
 
-Use a fresh checkout for this test stack. From the repository root, build the
-React frontend with `npm --prefix server/frontend ci` followed by
-`npm --prefix server/frontend run build`. Set `DJANGO_SECRET_KEY` in your shell
-to a newly generated local key. Also set distinct, generated values for
+Use a fresh checkout for this test stack. The Django image builds the React
+frontend and collects static assets. Set `DJANGO_SECRET_KEY` in your shell to a
+newly generated local key. Also set distinct, generated values for
 MONGO_ROOT_PASSWORD and MONGO_APP_PASSWORD in your shell. Express receives the
 application credential and MongoDB initializes a separate admin account.
 If you already have a MongoDB volume, follow the migration steps below before
@@ -20,6 +19,12 @@ starting the updated stack. For a fresh volume, run:
 ```sh
 docker compose -f server/database/docker-compose.yml up --build
 ```
+
+Compose applies committed Django migrations before starting the web service.
+The `django_data` volume holds the SQLite database for accounts and sessions.
+Keep the volume and the runtime signing key across restarts. A first run with
+this setup creates a fresh SQLite database. If you need accounts from an older
+setup, back up and migrate that SQLite database before switching.
 
 Open http://127.0.0.1:8000. Django is the only published service. Express,
 MongoDB, and the sentiment service communicate on internal networks. For a fresh demo database, open another terminal with
