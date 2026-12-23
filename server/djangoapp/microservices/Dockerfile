@@ -1,10 +1,10 @@
-FROM python:3.9.18-slim-bookworm
+FROM python:3.12-slim-bookworm@sha256:632b142d1919e68b62ff253ce73cec78dc0ea7ae7809f096f50e36311ac3d0b2
 
 
 WORKDIR /python-docker
 
-COPY requirements.txt requirements.txt
-RUN pip3 install -r requirements.txt
+COPY requirements.lock ./
+RUN pip install --no-cache-dir --only-binary=:all: -r requirements.lock
 COPY . .
 ENV NLTK_DATA=/python-docker
 EXPOSE 5000

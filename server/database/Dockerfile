@@ -1,15 +1,14 @@
-FROM node:18.12.1-bullseye-slim
+FROM node:22-bookworm-slim@sha256:c88745c2d38bc82ba20d2bdfdb18423b1d2b8968dbcfc6dbae140044ed14b31e
 
-RUN npm install -g npm@9.1.3
-
-ADD package.json .
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev
 ADD app.js .
 ADD review.js .
 ADD dealership.js .
 ADD connection.js .
 ADD seed-dealerships.js .
 ADD data/dealerships.json ./data/dealerships.json
-RUN npm install
 
 EXPOSE 3030
 

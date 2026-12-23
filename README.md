@@ -70,3 +70,22 @@ db.getSiblingDB('dealershipsDB').createUser({
 Stop the old stack without requesting volume removal. Start the updated stack
 using the same project name and volume, then verify the application can read
 and write its existing data before resuming use.
+
+
+### Refresh build dependencies
+
+- For Django and Flask, edit the service's requirements.txt and resolve it with
+  Python 3.12 in a clean environment. Record exact direct and transitive
+  versions in its requirements.lock, keeping any platform markers. Reinstall
+  from the lock using pip install --only-binary=:all: -r requirements.lock and
+  run pip check and the service tests. Check both Linux and Windows when
+  changing platform-sensitive dependencies.
+- For Express, run npm install --package-lock-only from server/database with
+  the project's Node 22 version, then verify with npm ci and npm test. React
+  maintains its separate existing lockfile under server/frontend.
+- Review base-image updates together with their registry digests. The default
+  MongoDB image is pinned to the 8.0 series for fresh volumes. For an existing
+  volume, confirm its running MongoDB version and feature compatibility before
+  starting the updated stack. Set MONGO_IMAGE to a reviewed image compatible
+  with that volume, back up the data, and test upgrades separately. Keep that
+  override in the environment for subsequent Compose commands.
