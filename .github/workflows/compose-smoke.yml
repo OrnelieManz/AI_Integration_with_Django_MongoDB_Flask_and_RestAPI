@@ -1,0 +1,41 @@
+name: Linux Compose smoke test
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      COMPOSE_PROJECT_NAME: dealership-smoke
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Generate disposable credentials
+        run: |
+          for name in DJANGO_SECRET_KEY MONGO_ROOT_PASSWORD MONGO_APP_PASSWORD; do
+            value="$(openssl rand -hex 32)"
+            echo "::add-mask::$value"
+            echo "$name=$value" >> "$GITHUB_ENV"
+          done
+      - name: Build and start Compose
+        run: |
+          docker compose -f server/database/docker-compose.yml config --quiet
+          docker compose -f server/database/docker-compose.yml build
+          docker compose -f server/database/docker-compose.yml up -d --no-build
+      - name: Exercise the stack
+        run: python3 scripts/compose_smoke.py
+      - name: Collect diagnostics
+        if: failure()
+        run: |
+          docker compose -f server/database/docker-compose.yml ps -a
+          docker compose -f server/database/docker-compose.yml logs --tail=120
+      - name: Remove disposable containers and volumes
+        if: always()
+        run: docker compose -f server/database/docker-compose.yml down --volumes
