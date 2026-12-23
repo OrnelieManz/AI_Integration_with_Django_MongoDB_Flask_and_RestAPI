@@ -61,4 +61,5 @@ jobs:
           scan_image mongo-image "$mongo"
       - name: Publish security summary
         if: always() && !cancelled()
-        run: python3 scripts/security_summary.py "$REPORT_DIR" >> "$GITHUB_STEP_SUMMARY"
+        shell: bash
+        run: python3 scripts/security_summary.py "$REPORT_DIR" | tee -a "$GITHUB_STEP_SUMMARY"
