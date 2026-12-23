@@ -17,7 +17,7 @@ jobs:
       MONGO_ROOT_PASSWORD: build-placeholder-admin
       MONGO_APP_PASSWORD: build-placeholder-app
       REPORT_DIR: /tmp/dealership-security-reports
-      TRIVY_IMAGE: ghcr.io/aquasecurity/trivy:0.69.3@sha256:532de2ce287f594fbfbd91853c6d0910517cc87b01501b73b358b3d31b4eb87c
+      TRIVY_IMAGE: ghcr.io/aquasecurity/trivy:0.69.3@sha256:7228e304ae0f610a1fad937baa463598cadac0c2ac4027cc68f3a8b997115689
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
