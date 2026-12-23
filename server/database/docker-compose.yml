@@ -1,17 +1,35 @@
 services:
-  django:
+  django_migrate:
     build: ..
-    ports:
-      - "127.0.0.1:8000:8000"
-    environment:
+    image: dealership-django:local
+    command: ["python", "manage.py", "migrate", "--noinput"]
+    environment: &django_environment
       DJANGO_ENV: shared
       DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1
       DJANGO_SECRET_KEY: "${DJANGO_SECRET_KEY:?Set DJANGO_SECRET_KEY before starting Compose}"
+      DJANGO_DB_PATH: /var/lib/dealership/db.sqlite3
+    volumes:
+      - django_data:/var/lib/dealership
+    network_mode: none
+
+  django:
+    image: dealership-django:local
+    pull_policy: never
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      <<: *django_environment
       backend_url: http://api:3030
       sentiment_analyzer_url: http://sentiment:5000
+    volumes:
+      - django_data:/var/lib/dealership
     depends_on:
-      - api
-      - sentiment
+      django_migrate:
+        condition: service_completed_successfully
+      api:
+        condition: service_started
+      sentiment:
+        condition: service_started
     networks:
       - web
       - application
@@ -58,4 +76,5 @@ networks:
     internal: true
 
 volumes:
+  django_data: {}
   mongo_data: {}
