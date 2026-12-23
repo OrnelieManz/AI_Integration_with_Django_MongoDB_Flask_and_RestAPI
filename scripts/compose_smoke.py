@@ -4,7 +4,6 @@ import secrets
 import subprocess
 import time
 from http.cookiejar import CookieJar
-from urllib.error import URLError
 from urllib.request import HTTPCookieProcessor, ProxyHandler, Request, build_opener
 
 BASE_URL = "http://127.0.0.1:8000"
@@ -37,7 +36,7 @@ def wait_for_json(path, field):
             value = document.get(field)
             if isinstance(value, list):
                 return value
-        except (URLError, TimeoutError, ValueError):
+        except (OSError, ValueError):
             pass
         if time.monotonic() >= deadline:
             raise RuntimeError(f"Timed out waiting for {path}")
