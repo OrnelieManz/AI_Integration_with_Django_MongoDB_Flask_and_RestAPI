@@ -89,3 +89,20 @@ and write its existing data before resuming use.
   starting the updated stack. Set MONGO_IMAGE to a reviewed image compatible
   with that volume, back up the data, and test upgrades separately. Keep that
   override in the environment for subsequent Compose commands.
+
+
+### Express image security findings
+
+The Express image uses npm 12.2.3 for builds and the dealership seed command.
+This replaces the base image's bundled npm 10.9.9, which included
+cross-spawn 7.0.6. The updated npm package omits cross-spawn. The advisory
+describes an issue specific to Windows batch-file execution.
+[GitHub advisory](https://github.com/advisories/GHSA-ghv9-86vm-4v8m)
+
+Trivy can report CVE-2023-45853 against Bookworm's zlib1g using the source
+package status. Debian documents that its Bookworm zlib source does not
+build the affected MiniZip code, and the zlib1g binary package file list
+contains libz and documentation. The finding is inapplicable to that binary
+package. Reassess if the base distribution or package changes.
+[Debian advisory](https://security-tracker.debian.org/tracker/CVE-2023-45853)
+[Bookworm package file list](https://packages.debian.org/bookworm/amd64/zlib1g/filelist)
